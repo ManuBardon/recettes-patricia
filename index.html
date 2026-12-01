@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Les recettes de Patricia</title>
+<title>Le livre de recettes de Patricia</title>
 <meta name="description" content="Le livre de cuisine de Patricia : recettes, portions, liste de courses, minuteurs.">
 <meta name="theme-color" content="#f3c0ae">
 <meta name="mobile-web-app-capable" content="yes">
@@ -62,6 +62,19 @@ main{padding:22px 0 calc(60px + var(--tb,0px))}
 .card .meta{margin-top:auto;padding:6px 14px 12px;font-size:14px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
 .card:hover{border-color:var(--pink)}
 .fav{position:absolute;top:30px;right:6px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--accent);line-height:1}
+.prefs{margin:0 0 26px}.prefs h2{font-size:clamp(26px,4vw,34px);margin:0 0 12px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.pcard{display:block;text-decoration:none;background:var(--pink);border-radius:14px;padding:16px 16px 14px}
+.pcard h3{font-size:24px;margin:4px 0 8px}.pcard .sc{font-size:14px}.pcard q{display:block;font-style:italic;quotes:"« " " »"}
+.badge{color:var(--accent);font-weight:600;white-space:nowrap}
+.ic{width:1.3em;height:1.3em;vertical-align:-.28em;flex:none}
+.card.nf{border:1.5px solid var(--accent)}.card.nf .plate{background:var(--pink);color:var(--ink)}
+.pcard .sc{display:flex;gap:6px;align-items:center;color:var(--accent)}
+button.pcard{border:0;width:100%;text-align:left;font:inherit;color:inherit;cursor:pointer}
+.pcard.pdes{background:var(--pink2);border:1.5px dashed var(--accent)}
+.about{font-size:clamp(17px,2.2vw,19px);font-style:italic;max-width:62ch;margin:0 auto 18px;text-align:center}
+.mot{background:var(--pink2);border-left:4px solid var(--accent);border-radius:0 12px 12px 0;padding:12px 16px;margin:0 0 20px;max-width:70ch}
+.mot strong{display:flex;gap:6px;align-items:center;font-size:14px;color:var(--accent);font-weight:600;margin-bottom:2px}.mot q{font-style:italic;quotes:"« " " »"}
 .empty{padding:30px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted)}
 .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;color:var(--muted)}
 .plate-big{background:var(--pink);border-radius:4px;padding:clamp(20px,4vw,36px);text-align:center;margin:6px 0 18px}
@@ -129,8 +142,8 @@ dialog textarea{width:100%;min-height:50vh;font:15px/1.5 "Source Serif 4",Georgi
 </head>
 <body>
 <header class="top"><div class="wrap">
-  <div><h1 id="home" tabindex="0">Les recettes de Patricia</h1>
-  <p>Son livre de cuisine, à retrouver, cuisiner et partager.</p></div>
+  <div><h1 id="home" tabindex="0">Le livre de recettes de Patricia</h1>
+  <p>Les recettes qu'elle aimait faire.</p></div>
   <nav class="tabs" aria-label="Sections">
     <button class="tab" id="tabR" aria-current="true">Recettes</button>
     <button class="tab" id="tabC" aria-current="false">Liste de courses <span id="nC"></span></button>
@@ -151,7 +164,7 @@ dialog textarea{width:100%;min-height:50vh;font:15px/1.5 "Source Serif 4",Georgi
 <main><div class="wrap" id="view"><p class="count">Ouverture du livre…</p></div></main>
 
 <footer><div class="wrap">
-  Recettes du livre de cuisine de Patricia. Les ingrédients sont relevés tels quels, les étapes sont résumées. Les textes d'origine et les gravures restent dans le livre : chaque fiche indique sa page. Favoris et liste de courses restent sur cet appareil.
+  Les recettes que Patricia aimait faire, tirées du livre de cuisine qu'elle utilisait. Chaque fiche indique la page du livre. Favoris et liste de courses restent sur cet appareil.
 </div></footer>
 
 <div class="kitchen" id="kitchen" hidden role="dialog" aria-modal="true" aria-labelledby="kTitle">
@@ -170,6 +183,9 @@ const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/œ/g,'oe');
 const store={get(k,d){try{const v=localStorage.getItem('patricia:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('patricia:'+k,JSON.stringify(v))}catch(e){}}};
+const PRENOM='Noémie';
+const MOT_DESSERTS='Franchement, tous les desserts sont à tomber par terre.';
+const ICON='<svg class="ic" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2v6a4 4 0 0 0 8 0V2"/><path d="M12 2v7"/><path d="M12 12v10"/></svg>';
 const CHAPS=["Entrées","Hors-d'œuvre chauds","Poissons","Viandes","Légumes","Sauces","Pain et desserts"];
 let R=[],byId={},chap='',cat='',q='',favOnly=false;
 let favs=store.get('favs',[]),cart=store.get('cart',{}),factors=store.get('factors',{}),checks={};
@@ -200,9 +216,9 @@ const ingHTML=(r,k,withChecks)=>{const ck=checks[r.id]||(checks[r.id]={i:{},s:{}
     return`<li><label><input type="checkbox" data-ck="${key}" ${ck.i[key]?'checked':''}><span>${scaleItem(it,k)}</span></label></li>`}).join('')}</ul>`).join('')};
 
 /* ---------- durées dans les étapes ---------- */
-const DUR=/(\d+)\s*h\s*(\d{1,2})(?![\d,])|(\d+)(?:\s*à\s*(\d+))?\s*(minutes?|min|secondes?|h)(?![a-zà-ÿ])/g;
+const DUR=/(\d+)\s*h\s*(\d{1,2})(?!\d|,\d)|(\d+)(?:\s*à\s*(\d+))?\s*(minutes?|min|secondes?|heures?|h)(?![a-zà-ÿ])/g;
 function withTimers(text,stepIdx){return esc(text).replace(DUR,(m,h1,m1,n,n2,u)=>{
-  let s;if(h1)s=h1*3600+m1*60;else{const v=+n;s=u==='h'?v*3600:/^s/.test(u)?v:v*60}
+  let s;if(h1)s=h1*3600+m1*60;else{const v=+n;s=/^h/.test(u)?v*3600:/^s/.test(u)?v:v*60}
   if(!s||s>86400)return m;return`<button class="tm" data-sec="${s}" data-step="${stepIdx}">${m}</button>`})}
 
 /* ---------- liste ---------- */
@@ -218,8 +234,11 @@ function renderChips(){
 function renderList(){
   renderChips();
   const list=R.filter(matches);
-  $('#view').innerHTML=`<p class="count">${list.length} recette${list.length>1?'s':''}${q?` pour « ${esc(q)} »`:''}</p>`+(list.length?`<div class="grid">${list.map(r=>{const f=favs.includes(r.id);return`<div class="cw">
-    <a class="card" href="#${r.id}"><div class="plate">${esc(r.cat)}</div><h3>${esc(r.title)}</h3>
+  const home=!q&&!chap&&!cat&&!favOnly,prefs=R.filter(r=>r.fav);
+  $('#view').innerHTML=(home&&prefs.length?`<section class="prefs" aria-labelledby="hP"><h2 id="hP">Les préférées de ${esc(PRENOM)}</h2><div class="pgrid">${prefs.map(r=>`<a class="pcard" href="#${r.id}"><div class="sc">${ICON}${esc(r.cat)}</div><h3>${esc(r.title)}</h3><q>${esc(r.fav)}</q></a>`).join('')}<button class="pcard pdes" data-chap="Pain et desserts"><div class="sc">${ICON}Pain et desserts</div><h3>Tous les desserts</h3><q>${esc(MOT_DESSERTS)}</q></button></div></section>`:'')+
+  (chap==='Pain et desserts'&&!q?`<div class="mot"><strong>${ICON}Le mot de ${esc(PRENOM)}</strong><q>${esc(MOT_DESSERTS)}</q></div>`:'')+
+  `<p class="count">${list.length} recette${list.length>1?'s':''}${q?` pour « ${esc(q)} »`:''}</p>`+(list.length?`<div class="grid">${list.map(r=>{const f=favs.includes(r.id);return`<div class="cw">
+    <a class="card${r.fav?' nf':''}" href="#${r.id}"><div class="plate">${esc(r.cat)}${r.fav?' · <span class="badge">'+ICON+' Préférée de '+esc(PRENOM)+'</span>':''}</div><h3>${esc(r.title)}</h3>
     <div class="meta"><span>p. ${r.page}</span><span>${esc(r.serves?r.serves+' pers.':r.yield.replace(/^Pour /,''))}</span></div></a>
     <button class="fav" data-favid="${r.id}" aria-label="${f?'Retirer des':'Ajouter aux'} favoris : ${esc(r.title)}" aria-pressed="${f}">${f?'♥':'♡'}</button></div>`}).join('')}</div>`
     :`<div class="empty">Aucune recette ne correspond. Essayez un autre mot, ou <button class="linkbtn" id="reset">voir toutes les recettes</button>.</div>`)}
@@ -231,6 +250,8 @@ function renderRecipe(r){
   <a class="back" href="#">← Toutes les recettes</a>
   <div class="plate-big"><div class="sc">${esc(r.chap===r.cat?r.cat:r.chap+' · '+r.cat)}</div><h2>${esc(r.title)}</h2>
     <div class="facts"><span>Page ${r.page} du livre</span><span>${esc(r.yield)}</span></div></div>
+  ${r.about?`<p class="about">${esc(r.about)}</p>`:''}
+  ${r.fav?`<div class="mot"><strong>${ICON}Le mot de ${esc(PRENOM)}</strong><q>${esc(r.fav)}</q></div>`:''}
   <div class="tools">
     <button class="btn primary" id="kOpen">Mode cuisine</button>
     <button class="btn" id="toCart">${cart[r.id]?'✓ Dans la liste de courses':'Ajouter à la liste de courses'}</button>
@@ -293,7 +314,7 @@ function renderCart(){
     :`<div class="empty">La liste est vide. Sur une fiche, touchez « Ajouter à la liste de courses ».</div>`)}
 const cartText=()=>'Liste de courses\n\n'+Object.keys(cart).filter(id=>byId[id]).map(id=>{const r=byId[id],k=cart[id];
   return r.title.toUpperCase()+' ('+servesLabel(r,k)+')\n'+r.groups.filter(g=>g.t!=='Matériel').flatMap(g=>g.items.map(it=>'- '+plain(scaleItem(it,k)))).join('\n')}).join('\n\n');
-function recipeText(r){const k=factorOf(r);return r.title+'\n'+servesLabel(r,k)+' (page '+r.page+' du livre de Patricia)\n\nINGRÉDIENTS\n'+
+function recipeText(r){const k=factorOf(r);return r.title+'\n'+(r.about?r.about+'\n':'')+servesLabel(r,k)+' (page '+r.page+' du livre de recettes de Patricia)\n\nINGRÉDIENTS\n'+
   r.groups.map(g=>(g.t?g.t+' :\n':'')+g.items.map(it=>'- '+plain(scaleItem(it,k))).join('\n')).join('\n')+'\n\nPRÉPARATION\n'+r.steps.map((s,i)=>(i+1)+'. '+s).join('\n')+(r.tips?.length?'\n\nBON À SAVOIR\n'+r.tips.map(t=>'- '+t).join('\n'):'')}
 async function share(title,text){
   if(navigator.share){try{await navigator.share({title,text});return}catch(e){if(e&&e.name==='AbortError')return}}
@@ -306,7 +327,7 @@ function route(){
   $('#tabR').setAttribute('aria-current',String(!isCart));$('#tabC').setAttribute('aria-current',String(isCart));
   $('#bar').hidden=!!(isCart||r);
   if(!r&&!$('#kitchen').hidden)closeKitchen();
-  if(isCart)renderCart();else if(r){kStep=0;renderRecipe(r);document.title=r.title+' · Les recettes de Patricia'}else{renderList();document.title='Les recettes de Patricia'}
+  if(isCart)renderCart();else if(r){kStep=0;renderRecipe(r);document.title=r.title+' · Le livre de recettes de Patricia'}else{renderList();document.title='Le livre de recettes de Patricia'}
   updateCount()}
 function updateCount(){const n=Object.keys(cart).filter(id=>byId[id]).length;$('#nC').textContent=n?'('+n+')':''}
 const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else location.hash=h;window.scrollTo(0,0)};
@@ -321,7 +342,7 @@ document.addEventListener('click',e=>{
   if(t.id==='installX'){$('#install').hidden=true;store.set('noInstall',1);return}
   if(t.dataset.stop){timers=timers.filter(x=>String(x.id)!==t.dataset.stop);store.set('timers',timers);tick();return}
   if(t.classList.contains('tm')){e.stopPropagation();const rr=r;startTimer(+t.dataset.sec,(rr?rr.title+' · étape '+(+t.dataset.step+1):'Minuteur'));return}
-  if(t.dataset.chap!==undefined){chap=t.dataset.chap;cat='';favOnly=false;renderList();return}
+  if(t.dataset.chap!==undefined){chap=t.dataset.chap;cat='';favOnly=false;renderList();if(t.classList.contains('pcard'))scrollTo({top:0});return}
   if(t.dataset.cat!==undefined){cat=t.dataset.cat;renderList();return}
   if(t.dataset.fav){favOnly=!favOnly;chap='';cat='';renderList();return}
   if(t.id==='reset'){q='';$('#q').value='';chap='';cat='';favOnly=false;renderList();return}

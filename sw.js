@@ -1,7 +1,7 @@
 /* Les recettes de Patricia : fonctionnement hors ligne.
    La page et les recettes sont prises sur internet quand il y en a (pour avoir la dernière version),
    sinon dans la copie gardée sur le téléphone. Le reste (polices, icônes) vient directement de la copie. */
-const VERSION = 'patricia-v1';
+const VERSION = 'patricia-v2';
 const CORE = [
   './', './index.html', './recettes.json', './manifest.webmanifest',
   './fonts/cormorant-sc-latin-600-normal.woff2',
