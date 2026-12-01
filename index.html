@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Les recettes de Patricia</title>
+<meta name="description" content="Le livre de cuisine de Patricia : recettes, portions, liste de courses, minuteurs.">
+<meta name="theme-color" content="#f3c0ae">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Patricia">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<style>
+/* VOICE: tendre et pratique, un livre de famille qu'on ouvre en cuisine.
+   IDEA: les cartouches roses du livre de Patricia, devenus fiches.
+   PICTURE: l'outil lui-même : recherche, chapitres, fiches ; en cuisine, une étape en grand.
+   COLOUR and TYPE: blanc papier, rose saumon du livre, encre noire, rouge vif pour l'action. Cormorant SC + Source Serif 4, embarquées.
+   LAYOUT: bandeau rose plein, barre de recherche, grille de fiches ; fiche en deux colonnes au-dessus de 900px. */
+@font-face{font-family:"Cormorant SC";font-weight:600;font-display:swap;src:url(fonts/cormorant-sc-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:400;font-display:swap;src:url(fonts/source-serif-4-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Source Serif 4";font-weight:600;font-display:swap;src:url(fonts/source-serif-4-latin-600-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#1a1615);--ink:light-dark(#1d1a19,#f2ebe7);--muted:light-dark(#6d625d,#b8aca6);
+--pink:light-dark(#f3c0ae,#5b3a32);--pink2:light-dark(#fbe6de,#2b2120);--line:light-dark(#ecdcd5,#3b302d);
+--accent:light-dark(#a3241c,#ff917c);--onaccent:light-dark(#fff,#1a1615);--card:light-dark(#fff,#211c1b)}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Source Serif 4",Georgia,serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+h1,h2,h3,.sc{font-family:"Cormorant SC",Georgia,serif;font-weight:600;line-height:1.05;text-wrap:balance;margin:0}
+a{color:inherit}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px,env(safe-area-inset-left))}
+header.top{background:var(--pink);padding:calc(clamp(20px,4vw,44px) + env(safe-area-inset-top)) 0 clamp(16px,3vw,28px)}
+.top .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px}
+.top h1{font-size:clamp(34px,6vw,52px);cursor:pointer}
+.top p{margin:6px 0 0;max-width:60ch}
+nav.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:9px 16px;min-height:44px;font-size:15px}
+.tab[aria-current=true]{background:var(--ink);color:var(--pink)}
+.install{background:var(--pink2);border-bottom:1px solid var(--line);font-size:15px}
+.install .wrap{display:flex;gap:10px;align-items:center;justify-content:space-between;padding-block:10px}
+.install button{border:0;background:none;min-width:44px;min-height:44px;font-size:20px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:12px 0}
+.search{width:100%;font-size:17px;padding:12px 16px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);min-height:48px;-webkit-appearance:none;appearance:none}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 2px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;min-height:40px;font-size:15px}
+.chip[aria-pressed=true]{background:var(--pink);border-color:var(--pink)}
+.chips.sub .chip{font-size:14px;min-height:36px;padding:6px 12px}
+main{padding:22px 0 calc(60px + var(--tb,0px))}
+.count{color:var(--muted);font-size:15px;margin:0 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.cw{position:relative;display:flex}
+.card{flex:1;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-decoration:none;min-height:140px}
+.card .plate{background:var(--pink2);padding:6px 14px;font-size:14px;color:var(--muted)}
+.card h3{font-size:24px;padding:12px 44px 6px 14px}
+.card .meta{margin-top:auto;padding:6px 14px 12px;font-size:14px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.card:hover{border-color:var(--pink)}
+.fav{position:absolute;top:30px;right:6px;width:44px;height:44px;border:0;background:none;font-size:22px;color:var(--accent);line-height:1}
+.empty{padding:30px;border:1px dashed var(--line);border-radius:14px;text-align:center;color:var(--muted)}
+.back{display:inline-flex;align-items:center;gap:6px;min-height:44px;text-decoration:none;color:var(--muted)}
+.plate-big{background:var(--pink);border-radius:4px;padding:clamp(20px,4vw,36px);text-align:center;margin:6px 0 18px}
+.plate-big .sc{font-size:15px}
+.plate-big h2{font-size:clamp(32px,5vw,48px);margin-top:8px}
+.facts{display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:center;margin-top:12px;font-size:15px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.btn{border:1.5px solid var(--ink);background:var(--card);border-radius:10px;padding:9px 14px;min-height:44px;font-size:15px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.recipe{display:grid;gap:28px}
+@media(min-width:900px){.recipe{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.recipe .ing{position:sticky;top:90px;align-self:start}}
+.box{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--card)}
+.box h3{font-size:26px;margin-bottom:10px}
+.stepper{display:flex;align-items:center;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.stepper .rnd{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--ink);background:var(--card);font-size:22px;line-height:1}
+.stepper output{min-width:9ch;text-align:center;font-weight:600}
+.ing h4,.grp{margin:14px 0 4px;font-size:15px;color:var(--muted);font-weight:600}
+ul.items{list-style:none;margin:0;padding:0}
+ul.items li label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px dotted var(--line);cursor:pointer}
+ul.items input{width:20px;height:20px;margin-top:4px;flex:none;accent-color:var(--accent)}
+ul.items input:checked+span{text-decoration:line-through;color:var(--muted)}
+.q{font-weight:600}.scaled .q{color:var(--accent)}.q.fixed{color:inherit}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:44px 1fr;gap:12px;padding:12px 0;border-bottom:1px dotted var(--line);cursor:pointer}
+ol.steps li::before{content:counter(s);font:600 26px/1 "Cormorant SC",Georgia,serif;width:40px;height:40px;border-radius:50%;background:var(--pink2);display:grid;place-items:center}
+ol.steps li.done{color:var(--muted)}ol.steps li.done::before{content:"✓";background:var(--pink)}
+.tm{border:1.5px solid var(--accent);color:var(--accent);background:transparent;border-radius:999px;padding:0 9px;font-size:.92em;line-height:1.6;white-space:nowrap}
+.tm::before{content:"⏱ "}
+.tips{margin-top:18px;background:var(--pink2);border-radius:12px;padding:14px 18px}
+.tips p{margin:4px 0}
+.hint{font-size:14px;color:var(--muted);margin:6px 0 0}
+.list-r{margin-bottom:18px}
+.list-r h3{font-size:24px;display:flex;justify-content:space-between;gap:10px;align-items:baseline;flex-wrap:wrap}
+.list-r h3 small{font:15px "Source Serif 4",Georgia,serif;color:var(--muted)}
+.linkbtn{border:0;background:none;text-decoration:underline;color:var(--muted);min-height:36px;font-size:15px;padding:0 4px}
+footer{border-top:1px solid var(--line);color:var(--muted);font-size:14px;padding:22px 0 40px}
+/* minuteurs */
+.timers{position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;gap:6px;padding:8px max(4vw,12px) calc(8px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg)}
+.timer{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.timer .lbl{font-size:14px;opacity:.85}
+.timer .left{font:600 26px/1 "Source Serif 4",Georgia,serif;font-variant-numeric:tabular-nums}
+.timer button{border:1.5px solid currentColor;background:transparent;color:inherit;border-radius:10px;min-height:40px;padding:4px 12px;font-size:15px}
+.timer.ring{background:var(--accent);color:var(--onaccent);margin:-8px calc(-1*max(4vw,12px));padding:12px max(4vw,12px)}
+@media(prefers-reduced-motion:no-preference){.timer.ring{animation:pulse 1s ease-in-out infinite}@keyframes pulse{50%{filter:brightness(1.25)}}}
+/* mode cuisine */
+.kitchen{position:fixed;inset:0;z-index:20;background:var(--bg);display:grid;grid-template-rows:auto 1fr auto;padding:env(safe-area-inset-top) 0 var(--tb,0px)}
+.k-head{background:var(--pink);display:flex;align-items:center;gap:12px;justify-content:space-between;padding:10px max(4vw,16px)}
+.k-head h2{font-size:clamp(22px,4vw,30px)}
+.k-head button{border:1.5px solid var(--ink);background:transparent;border-radius:10px;min-height:44px;padding:4px 14px;font-size:15px;flex:none}
+.k-body{overflow-y:auto;padding:clamp(18px,4vw,40px) max(4vw,16px)}
+.k-num{color:var(--muted);font-size:16px;margin:0 0 12px}
+.k-step{font-size:clamp(24px,4.6vw,34px);line-height:1.4;margin:0;max-width:34ch}
+.k-ing{margin-top:22px}
+.k-nav{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:10px max(4vw,12px);border-top:1px solid var(--line);background:var(--bg)}
+.k-nav button{min-height:56px;border-radius:12px;border:1.5px solid var(--ink);background:var(--card);font-size:17px}
+.k-nav .next{background:var(--accent);border-color:var(--accent);color:var(--onaccent)}
+.k-nav button:disabled{opacity:.35}
+dialog{border:1px solid var(--line);border-radius:14px;max-width:min(640px,92vw);background:var(--bg);color:var(--ink)}
+dialog textarea{width:100%;min-height:50vh;font:15px/1.5 "Source Serif 4",Georgia,serif;border:1px solid var(--line);border-radius:8px;padding:10px;background:var(--card)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom) + var(--tb,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40;max-width:90vw}
+.toast.on{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+@media(max-width:600px){.top .wrap{align-items:flex-start}.plate-big{border-radius:0;margin-inline:calc(-1*max(4vw,16px))}.k-nav .lbl{display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap">
+  <div><h1 id="home" tabindex="0">Les recettes de Patricia</h1>
+  <p>Son livre de cuisine, à retrouver, cuisiner et partager.</p></div>
+  <nav class="tabs" aria-label="Sections">
+    <button class="tab" id="tabR" aria-current="true">Recettes</button>
+    <button class="tab" id="tabC" aria-current="false">Liste de courses <span id="nC"></span></button>
+  </nav>
+</div></header>
+
+<div class="install" id="install" hidden><div class="wrap">
+  <span>Pour l'avoir comme une appli : touchez <strong>Partager</strong> puis <strong>« Sur l'écran d'accueil »</strong>.</span>
+  <button id="installX" aria-label="Fermer ce conseil">✕</button>
+</div></div>
+
+<div class="bar" id="bar"><div class="wrap">
+  <input class="search" id="q" type="search" placeholder="Un plat ou un ingrédient : blanquette, poireaux, chocolat…" aria-label="Rechercher une recette" autocomplete="off">
+  <div class="chips" id="chaps" role="toolbar" aria-label="Chapitres"></div>
+  <div class="chips sub" id="cats" role="toolbar" aria-label="Catégories" hidden></div>
+</div></div>
+
+<main><div class="wrap" id="view"><p class="count">Ouverture du livre…</p></div></main>
+
+<footer><div class="wrap">
+  Recettes du livre de cuisine de Patricia. Les ingrédients sont relevés tels quels, les étapes sont résumées. Les textes d'origine et les gravures restent dans le livre : chaque fiche indique sa page. Favoris et liste de courses restent sur cet appareil.
+</div></footer>
+
+<div class="kitchen" id="kitchen" hidden role="dialog" aria-modal="true" aria-labelledby="kTitle">
+  <div class="k-head"><h2 id="kTitle"></h2><button id="kClose">Fermer</button></div>
+  <div class="k-body" id="kBody"></div>
+  <div class="k-nav"><button id="kPrev">← <span class="lbl">Précédente</span></button><button id="kIng">Ingrédients</button><button id="kNext" class="next"><span class="lbl">Suivante</span> →</button></div>
+</div>
+
+<div class="timers" id="timers" hidden aria-live="polite"></div>
+<dialog id="dlg"><p style="margin-top:0">Sélectionnez le texte puis copiez-le :</p><textarea id="dlgX" readonly></textarea><p><button class="btn" id="dlgClose">Fermer</button></p></dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/œ/g,'oe');
+const store={get(k,d){try{const v=localStorage.getItem('patricia:'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('patricia:'+k,JSON.stringify(v))}catch(e){}}};
+const CHAPS=["Entrées","Hors-d'œuvre chauds","Poissons","Viandes","Légumes","Sauces","Pain et desserts"];
+let R=[],byId={},chap='',cat='',q='',favOnly=false;
+let favs=store.get('favs',[]),cart=store.get('cart',{}),factors=store.get('factors',{}),checks={};
+let kStep=0,kShowIng=false,lock=null,timers=store.get('timers',[]),audio=null;
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('on'),2400)};
+const cur=()=>byId[decodeURIComponent(location.hash.slice(1))];
+
+/* ---------- quantités ---------- */
+const FR={0.25:'¼',0.5:'½',0.75:'¾',0.33:'⅓',0.67:'⅔'};
+function parseNum(s){s=s.trim();let m;if(m=s.match(/^(\d+)\s+(\d)\/(\d)$/))return +m[1]+m[2]/m[3];if(m=s.match(/^(\d)\/(\d)$/))return m[1]/m[2];return parseFloat(s.replace(',','.'))}
+function fmt(v){if(v>=100)return String(Math.round(v/5)*5);if(v>=10)return String(Math.round(v));const r=Math.round(v*4)/4,t=Math.round(v*3)/3;
+  let w=Math.floor(r),f=+(r-w).toFixed(2);if(Math.abs(t-v)<Math.abs(r-v)-0.01){w=Math.floor(t);f=+(t-w).toFixed(2)}
+  if(!f)return String(w||'¼');return (w?w+' ':'')+(FR[f]||String(f).replace('.',','))}
+const NUM=/(\d+\s+\d\/\d|\d\/\d|\d+(?:,\d+)?)/;
+const FIXED=/bouquet garni|feuille de laurier|branches? de thym|clous? de girofle|moule|terrine|plaque|couverture|poche|pinceau|gaufrier|bocal/i;
+function scaleItem(it,k){
+  const lead=it.match(new RegExp('^'+NUM.source));
+  if(!lead)return esc(it);
+  if(k!==1&&FIXED.test(it))return '<span class="q fixed">'+esc(lead[1])+'</span>'+esc(it.slice(lead[0].length));
+  const out='<span class="q">'+esc(k===1?lead[1]:fmt(parseNum(lead[1])*k))+'</span>';
+  const rest=esc(it.slice(lead[0].length)).replace(/\+ (\d+(?:,\d+)?)/g,(m,n)=>'+ <span class="q">'+(k===1?n:fmt(parseNum(n)*k))+'</span>');
+  return out+rest}
+const plain=h=>h.replace(/<[^>]+>/g,'').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/&#39;/g,"'");
+const factorOf=r=>factors[r.id]??1;
+const servesLabel=(r,k)=>r.serves?('Pour '+fmt(r.serves*k)+' personne'+(r.serves*k>1?'s':'')):(k===1?r.yield:r.yield+' × '+fmt(k));
+const ingHTML=(r,k,withChecks)=>{const ck=checks[r.id]||(checks[r.id]={i:{},s:{}});
+  return r.groups.map((g,gi)=>`${g.t?`<h4 class="grp">${esc(g.t)}</h4>`:''}<ul class="items">${g.items.map((it,ii)=>{const key=gi+'-'+ii;
+    return`<li><label><input type="checkbox" data-ck="${key}" ${ck.i[key]?'checked':''}><span>${scaleItem(it,k)}</span></label></li>`}).join('')}</ul>`).join('')};
+
+/* ---------- durées dans les étapes ---------- */
+const DUR=/(\d+)\s*h\s*(\d{1,2})(?![\d,])|(\d+)(?:\s*à\s*(\d+))?\s*(minutes?|min|secondes?|h)(?![a-zà-ÿ])/g;
+function withTimers(text,stepIdx){return esc(text).replace(DUR,(m,h1,m1,n,n2,u)=>{
+  let s;if(h1)s=h1*3600+m1*60;else{const v=+n;s=u==='h'?v*3600:/^s/.test(u)?v:v*60}
+  if(!s||s>86400)return m;return`<button class="tm" data-sec="${s}" data-step="${stepIdx}">${m}</button>`})}
+
+/* ---------- liste ---------- */
+function matches(r){
+  if(favOnly&&!favs.includes(r.id))return false;
+  if(chap&&r.chap!==chap)return false;if(cat&&r.cat!==cat)return false;
+  if(!q)return true;const hay=r._t+' '+r._i;return norm(q).split(/\s+/).filter(Boolean).every(w=>hay.includes(w))}
+function renderChips(){
+  $('#chaps').innerHTML=[['','Tout'],...CHAPS.map(x=>[x,x])].map(([v,l])=>`<button class="chip" data-chap="${esc(v)}" aria-pressed="${!favOnly&&chap===v}">${esc(l)} <span style="color:var(--muted)">${v?R.filter(r=>r.chap===v).length:R.length}</span></button>`).join('')+`<button class="chip" data-fav="1" aria-pressed="${favOnly}">♥ Mes favoris</button>`;
+  const cats=[...new Set(R.filter(r=>r.chap===chap).map(r=>r.cat))];
+  $('#cats').hidden=!(chap&&cats.length>1);
+  $('#cats').innerHTML=[['','Toutes'],...cats.map(x=>[x,x])].map(([v,l])=>`<button class="chip" data-cat="${esc(v)}" aria-pressed="${cat===v}">${esc(l)}</button>`).join('')}
+function renderList(){
+  renderChips();
+  const list=R.filter(matches);
+  $('#view').innerHTML=`<p class="count">${list.length} recette${list.length>1?'s':''}${q?` pour « ${esc(q)} »`:''}</p>`+(list.length?`<div class="grid">${list.map(r=>{const f=favs.includes(r.id);return`<div class="cw">
+    <a class="card" href="#${r.id}"><div class="plate">${esc(r.cat)}</div><h3>${esc(r.title)}</h3>
+    <div class="meta"><span>p. ${r.page}</span><span>${esc(r.serves?r.serves+' pers.':r.yield.replace(/^Pour /,''))}</span></div></a>
+    <button class="fav" data-favid="${r.id}" aria-label="${f?'Retirer des':'Ajouter aux'} favoris : ${esc(r.title)}" aria-pressed="${f}">${f?'♥':'♡'}</button></div>`}).join('')}</div>`
+    :`<div class="empty">Aucune recette ne correspond. Essayez un autre mot, ou <button class="linkbtn" id="reset">voir toutes les recettes</button>.</div>`)}
+
+/* ---------- fiche recette ---------- */
+function renderRecipe(r){
+  const k=factorOf(r),ck=checks[r.id]||(checks[r.id]={i:{},s:{}});
+  $('#view').innerHTML=`
+  <a class="back" href="#">← Toutes les recettes</a>
+  <div class="plate-big"><div class="sc">${esc(r.chap===r.cat?r.cat:r.chap+' · '+r.cat)}</div><h2>${esc(r.title)}</h2>
+    <div class="facts"><span>Page ${r.page} du livre</span><span>${esc(r.yield)}</span></div></div>
+  <div class="tools">
+    <button class="btn primary" id="kOpen">Mode cuisine</button>
+    <button class="btn" id="toCart">${cart[r.id]?'✓ Dans la liste de courses':'Ajouter à la liste de courses'}</button>
+    <button class="btn" id="favR" aria-pressed="${favs.includes(r.id)}">${favs.includes(r.id)?'♥ Favori':'♡ Favori'}</button>
+    <button class="btn" id="shareR">Partager</button>
+  </div>
+  <div class="recipe ${k!==1?'scaled':''}">
+    <section class="box ing" aria-labelledby="hI"><h3 id="hI">Ingrédients</h3>
+      <div class="stepper"><button class="rnd" id="minus" aria-label="Moins">−</button><output id="servOut">${esc(servesLabel(r,k))}</output><button class="rnd" id="plus" aria-label="Plus">+</button>${k!==1?'<button class="linkbtn" id="resetK">quantités du livre</button>':''}</div>
+      ${ingHTML(r,k)}<p class="hint">Touchez un ingrédient pour le cocher.</p></section>
+    <section aria-labelledby="hS"><div class="box"><h3 id="hS">Préparation</h3>
+      <ol class="steps">${r.steps.map((s,i)=>`<li data-li="${i}" class="${ck.s[i]?'done':''}" tabindex="0"><span>${withTimers(s,i)}</span></li>`).join('')}</ol>
+      <p class="hint">Touchez une étape quand elle est faite, ou une durée ⏱ pour lancer un minuteur.</p></div>
+      ${r.tips?.length?`<div class="tips"><strong>Bon à savoir</strong>${r.tips.map(t=>`<p>${esc(t)}</p>`).join('')}</div>`:''}
+    </section>
+  </div>`}
+
+/* ---------- mode cuisine ---------- */
+async function keepAwake(on){
+  if(!('wakeLock' in navigator))return;
+  try{if(on&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener?.('release',()=>{lock=null})}
+      else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&!$('#kitchen').hidden)keepAwake(true);if(document.visibilityState==='visible')tick()});
+function openKitchen(r){kStep=Math.min(kStep,r.steps.length-1);kShowIng=false;$('#kitchen').hidden=false;document.body.style.overflow='hidden';$('#kTitle').textContent=r.title;renderKitchen(r);keepAwake(true)}
+function closeKitchen(){$('#kitchen').hidden=true;document.body.style.overflow='';keepAwake(false)}
+function renderKitchen(r){
+  const n=r.steps.length,k=factorOf(r);
+  $('#kBody').innerHTML=kShowIng?`<p class="k-num">${esc(servesLabel(r,k))}</p><div class="${k!==1?'scaled':''}">${ingHTML(r,k)}</div>`
+    :`<p class="k-num">Étape ${kStep+1} sur ${n}</p><p class="k-step">${withTimers(r.steps[kStep],kStep)}</p>`;
+  $('#kIng').textContent=kShowIng?'Étapes':'Ingrédients';
+  $('#kPrev').disabled=kShowIng||kStep===0;$('#kNext').disabled=kShowIng||kStep===n-1;$('#kBody').scrollTop=0}
+
+/* ---------- minuteurs ---------- */
+const mmss=s=>{s=Math.max(0,Math.ceil(s));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+function beep(){try{if(!audio)return;const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=880;g.gain.setValueAtTime(0.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(0.4,audio.currentTime+0.02);g.gain.exponentialRampToValueAtTime(0.0001,audio.currentTime+0.5);o.connect(g).connect(audio.destination);o.start();o.stop(audio.currentTime+0.55)}catch(e){}}
+function startTimer(sec,label){
+  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();audio.resume?.()}catch(e){}
+  timers.push({id:Date.now()+Math.random(),label,end:Date.now()+sec*1000,total:sec});store.set('timers',timers);tick();toast('Minuteur lancé : '+mmss(sec))}
+let ticker=null;
+function tick(){
+  const box=$('#timers');
+  if(!timers.length){box.hidden=true;box.innerHTML='';clearInterval(ticker);ticker=null;document.documentElement.style.setProperty('--tb','0px');return}
+  if(!ticker)ticker=setInterval(tick,500);
+  const now=Date.now();let ringing=false;
+  box.hidden=false;
+  box.innerHTML=timers.map(t=>{const left=(t.end-now)/1000,done=left<=0;if(done)ringing=true;
+    return`<div class="timer${done?' ring':''}"><div><div class="lbl">${esc(t.label)}</div><div class="left">${done?'C’est prêt !':mmss(left)}</div></div><button data-stop="${t.id}">${done?'OK':'Arrêter'}</button></div>`}).join('');
+  document.documentElement.style.setProperty('--tb',box.offsetHeight+'px');
+  if(ringing&&Math.floor(now/1000)%2===0){beep();try{navigator.vibrate?.(300)}catch(e){}}}
+
+/* ---------- liste de courses ---------- */
+function renderCart(){
+  const ids=Object.keys(cart).filter(id=>byId[id]),got=store.get('got',{});
+  $('#view').innerHTML=`<h2 style="font-size:clamp(32px,5vw,44px);margin:4px 0 6px">Liste de courses</h2>`+(ids.length?`
+    <p class="hint" style="margin-bottom:16px">Les quantités suivent le nombre de personnes choisi sur chaque fiche.</p>
+    <div class="tools"><button class="btn primary" id="shareC">Partager la liste</button><button class="btn" id="clearC">Vider la liste</button></div>
+    ${ids.map(id=>{const r=byId[id],k=cart[id];return`<section class="list-r box"><h3><a href="#${r.id}">${esc(r.title)}</a><small>${esc(servesLabel(r,k))} · <button class="linkbtn" data-rm="${r.id}">retirer</button></small></h3>
+      ${r.groups.filter(g=>g.t!=='Matériel').map((g,gi)=>`${g.t?`<h4 class="grp">${esc(g.t)}</h4>`:''}<ul class="items">${g.items.map((it,ii)=>{const key=id+'|'+gi+'-'+ii;
+        return`<li><label><input type="checkbox" data-got="${esc(key)}" ${got[key]?'checked':''}><span>${scaleItem(it,k)}</span></label></li>`}).join('')}</ul>`).join('')}</section>`}).join('')}`
+    :`<div class="empty">La liste est vide. Sur une fiche, touchez « Ajouter à la liste de courses ».</div>`)}
+const cartText=()=>'Liste de courses\n\n'+Object.keys(cart).filter(id=>byId[id]).map(id=>{const r=byId[id],k=cart[id];
+  return r.title.toUpperCase()+' ('+servesLabel(r,k)+')\n'+r.groups.filter(g=>g.t!=='Matériel').flatMap(g=>g.items.map(it=>'- '+plain(scaleItem(it,k)))).join('\n')}).join('\n\n');
+function recipeText(r){const k=factorOf(r);return r.title+'\n'+servesLabel(r,k)+' (page '+r.page+' du livre de Patricia)\n\nINGRÉDIENTS\n'+
+  r.groups.map(g=>(g.t?g.t+' :\n':'')+g.items.map(it=>'- '+plain(scaleItem(it,k))).join('\n')).join('\n')+'\n\nPRÉPARATION\n'+r.steps.map((s,i)=>(i+1)+'. '+s).join('\n')+(r.tips?.length?'\n\nBON À SAVOIR\n'+r.tips.map(t=>'- '+t).join('\n'):'')}
+async function share(title,text){
+  if(navigator.share){try{await navigator.share({title,text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);toast('Copié : collez-le dans un message')}
+  catch(e){$('#dlgX').value=text;try{$('#dlg').showModal()}catch(_){$('#dlg').setAttribute('open','')}$('#dlgX').select()}}
+
+/* ---------- navigation ---------- */
+function route(){
+  const h=decodeURIComponent(location.hash.slice(1)),isCart=h==='courses',r=byId[h];
+  $('#tabR').setAttribute('aria-current',String(!isCart));$('#tabC').setAttribute('aria-current',String(isCart));
+  $('#bar').hidden=!!(isCart||r);
+  if(!r&&!$('#kitchen').hidden)closeKitchen();
+  if(isCart)renderCart();else if(r){kStep=0;renderRecipe(r);document.title=r.title+' · Les recettes de Patricia'}else{renderList();document.title='Les recettes de Patricia'}
+  updateCount()}
+function updateCount(){const n=Object.keys(cart).filter(id=>byId[id]).length;$('#nC').textContent=n?'('+n+')':''}
+const go=h=>{if(location.hash==='#'+h||(!h&&!location.hash))route();else location.hash=h;window.scrollTo(0,0)};
+window.addEventListener('hashchange',()=>{route();window.scrollTo(0,0)});
+const setFactor=(r,k)=>{factors[r.id]=k;if(k===1)delete factors[r.id];store.set('factors',factors);if(cart[r.id]){cart[r.id]=k;store.set('cart',cart)}};
+
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,[data-li],#home');if(!t)return;
+  const r=cur();
+  if(t.id==='home'||t.id==='tabR'){go('');return}
+  if(t.id==='tabC'){go('courses');return}
+  if(t.id==='installX'){$('#install').hidden=true;store.set('noInstall',1);return}
+  if(t.dataset.stop){timers=timers.filter(x=>String(x.id)!==t.dataset.stop);store.set('timers',timers);tick();return}
+  if(t.classList.contains('tm')){e.stopPropagation();const rr=r;startTimer(+t.dataset.sec,(rr?rr.title+' · étape '+(+t.dataset.step+1):'Minuteur'));return}
+  if(t.dataset.chap!==undefined){chap=t.dataset.chap;cat='';favOnly=false;renderList();return}
+  if(t.dataset.cat!==undefined){cat=t.dataset.cat;renderList();return}
+  if(t.dataset.fav){favOnly=!favOnly;chap='';cat='';renderList();return}
+  if(t.id==='reset'){q='';$('#q').value='';chap='';cat='';favOnly=false;renderList();return}
+  if(t.dataset.favid){const f=t.dataset.favid;favs=favs.includes(f)?favs.filter(x=>x!==f):[...favs,f];store.set('favs',favs);renderList();return}
+  if(t.dataset.rm){delete cart[t.dataset.rm];store.set('cart',cart);renderCart();updateCount();return}
+  if(t.id==='clearC'){cart={};store.set('cart',cart);store.set('got',{});renderCart();updateCount();return}
+  if(t.id==='shareC'){share('Liste de courses',cartText());return}
+  if(t.id==='dlgClose'){$('#dlg').close?.();$('#dlg').removeAttribute('open');return}
+  if(!r)return;
+  if(t.id==='kOpen'){openKitchen(r);return}
+  if(t.id==='kClose'){closeKitchen();renderRecipe(r);return}
+  if(t.id==='kPrev'){kStep=Math.max(0,kStep-1);renderKitchen(r);return}
+  if(t.id==='kNext'){const c=checks[r.id]||(checks[r.id]={i:{},s:{}});c.s[kStep]=true;kStep=Math.min(r.steps.length-1,kStep+1);renderKitchen(r);return}
+  if(t.id==='kIng'){kShowIng=!kShowIng;renderKitchen(r);return}
+  if(t.dataset.li!==undefined){const c=checks[r.id];c.s[t.dataset.li]=!c.s[t.dataset.li];t.classList.toggle('done');return}
+  const k=factorOf(r);
+  if(t.id==='plus'||t.id==='minus'){const up=t.id==='plus';let nk;
+    if(r.serves){const n=Math.max(1,Math.min(40,Math.round(r.serves*k)+(up?1:-1)));nk=n/r.serves}
+    else{const st=[0.5,1,1.5,2,3,4];const i=st.findIndex(s=>s>=k-1e-9);nk=st[Math.max(0,Math.min(st.length-1,(i<0?st.length-1:i)+(up?1:-1)))]}
+    setFactor(r,nk);renderRecipe(r);return}
+  if(t.id==='resetK'){setFactor(r,1);renderRecipe(r);return}
+  if(t.id==='toCart'){if(cart[r.id])delete cart[r.id];else cart[r.id]=k;store.set('cart',cart);updateCount();toast(cart[r.id]?'Ajoutée à la liste de courses':'Retirée de la liste');renderRecipe(r);return}
+  if(t.id==='favR'){favs=favs.includes(r.id)?favs.filter(x=>x!==r.id):[...favs,r.id];store.set('favs',favs);renderRecipe(r);return}
+  if(t.id==='shareR'){share(r.title,recipeText(r));return}
+});
+document.addEventListener('keydown',e=>{
+  if(e.key==='Enter'&&(e.target.dataset?.li!==undefined||e.target.id==='home'))e.target.click();
+  if(!$('#kitchen').hidden){if(e.key==='ArrowRight')$('#kNext').click();if(e.key==='ArrowLeft')$('#kPrev').click();if(e.key==='Escape')$('#kClose').click()}});
+document.addEventListener('change',e=>{const t=e.target,r=cur();
+  if(t.dataset.ck&&r){checks[r.id].i[t.dataset.ck]=t.checked}
+  if(t.dataset.got){const g=store.get('got',{});g[t.dataset.got]=t.checked;store.set('got',g)}});
+let qt;$('#q').addEventListener('input',e=>{clearTimeout(qt);qt=setTimeout(()=>{q=e.target.value.trim();renderList()},120)});
+
+/* ---------- démarrage ---------- */
+const isIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
+if(isIOS&&!standalone&&!store.get('noInstall',0)&&location.protocol.startsWith('http'))$('#install').hidden=false;
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+function load(d){R=d;for(const r of R){byId[r.id]=r;r._t=norm(r.title+' '+r.cat+' '+r.chap);r._i=norm(r.groups.flatMap(g=>g.items).join(' '))}route();tick()}
+const inline=document.getElementById('data');
+if(inline)load(JSON.parse(inline.textContent));
+else fetch('recettes.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(load)
+  .catch(()=>{$('#view').innerHTML='<div class="empty">Le livre n’a pas pu s’ouvrir. Vérifiez la connexion puis rouvrez l’appli.</div>'});
+}
+</script>
+</body>
+</html>
